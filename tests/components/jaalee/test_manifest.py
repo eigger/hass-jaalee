@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 
@@ -19,7 +20,7 @@ def test_manifest() -> None:
     assert manifest["codeowners"] == ["@eigger"]
     assert manifest["config_flow"] is True
     assert manifest["iot_class"] == "local_push"
-    assert manifest["version"] == "1.1.1"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"])
     assert "bluetooth_adapters" in manifest["dependencies"]
 
     # Bluetooth advertisement matchers

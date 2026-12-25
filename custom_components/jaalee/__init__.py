@@ -72,7 +72,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: JaaleeConfigEntry) -> bo
         update_method=partial(process_service_info, hass, entry, device_registry),
         device_data=data,
         discovered_event_classes=event_classes,
-        connectable=True,
+        connectable=False,
         entry=entry,
     )
     entry.runtime_data = coordinator
