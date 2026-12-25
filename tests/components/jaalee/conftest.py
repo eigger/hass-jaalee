@@ -30,6 +30,11 @@ DEVICE_UUID = "0000f525-0000-1000-8000-00805f9b34fb"
 # 16-byte UUID prefix + 0xF525 (2 bytes) + temp 0x6666 (25.0°C) + hum 0x8000 (50.0%) + 0x00 + battery 0x64 (100%)
 VALID_JAALEE_DATA = bytes(16) + b"\xf5\x25\x66\x66\x80\x00\x00\x64"
 
+# Same readings behind a real iBeacon header. Home Assistant's Bluetooth manager
+# drops Apple manufacturer data that does not start with a known type byte, so
+# advertisements sent through the manager need this form.
+IBEACON_JAALEE_DATA = b"\x02\x15" + bytes(14) + VALID_JAALEE_DATA[16:]
+
 
 def _make_ble_device(address: str, name: str, rssi: int = -55) -> BLEDevice:
     try:
@@ -63,6 +68,7 @@ def make_service_info(
     data: bytes = VALID_JAALEE_DATA,
     service_uuids: list[str] | None = None,
     rssi: int = -55,
+    connectable: bool = True,
 ) -> BluetoothServiceInfoBleak:
     device = _make_ble_device(address, name, rssi=rssi)
     adv = make_advertisement_data(
@@ -76,7 +82,7 @@ def make_service_info(
         device,
         adv,
         monotonic(),
-        True,
+        connectable,
     )
 
 
